@@ -1,0 +1,4 @@
+# Real financial data never goes into git (this repository is public)
+data/private/
+dist/
+__pycache__/

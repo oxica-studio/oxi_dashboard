@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company finance dashboard</title>
+<meta name="claude:search" content="A private finance dashboard for a small Belgian consulting company. Four tabs show expenses by category with month and year changes, profit with a dividend calculator for VVPR-bis and the liquidation reserve, tracking against the founding business plan with a steady-income forecast, and a ranked list of savings ideas. Styled like a newspaper graphics desk on a pale pink ground.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper graphics desk reporting on one small company's money, plain and exact.
+   IDEA: the business section of a paper: the finding as headline, figures with their change, then what to do.
+   PICTURE: large annotated charts (spend by month, plan vs actual) and a live dividend calculator.
+   COLOUR and TYPE: pale pink ground, ink, teal for actuals, claret for forecasts/warnings; Libre Franklin.
+   LAYOUT: masthead with KPI strip, tab row, one section per tab, tables with right-aligned numbers. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff3ef,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5450,#b9aaa3);
+--line:light-dark(#e9c5bb,#3d302a);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#ff6f97);--grey:light-dark(#8a7d78,#8d7f79);
+--good:light-dark(#0d7680,#3fb3bd);--bad:light-dark(#990f3d,#ff6f97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:.2em 0 .25em;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:1.4em 0 .4em;text-wrap:balance}
+h3{font-size:17px;margin:0 0 .3em}
+p{max-width:70ch}.mute{color:var(--mute)}.small{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-top:18px}
+.kpi{padding:14px 16px 14px 0}.kpi+.kpi{padding-left:16px;border-left:1px solid var(--line)}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.up{color:var(--bad)}.down{color:var(--good)}.goodup{color:var(--good)}.baddown{color:var(--bad)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;font:600 15px "Libre Franklin",sans-serif;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:12px 12px;min-height:44px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+section[hidden]{display:none}
+.fig{position:relative;min-height:300px;margin:8px 0 4px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:10px 0}
+select,input[type=number]{font:16px "Libre Franklin",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+label{font-size:14px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:var(--teal)}
+input[type=range]{width:min(420px,100%);accent-color:var(--teal);min-height:44px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.bar{height:10px;background:var(--teal);border-radius:0 4px 4px 0;min-width:2px}
+.bar.plan{background:var(--grey)}.bar.claret{background:var(--claret)}
+.spark{width:110px;height:26px;display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card .big{font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1.1;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
+details summary{cursor:pointer;min-height:32px}
+.save{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.save .amt{font-weight:800;font-size:22px;text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-right:6px;color:var(--mute)}
+.note{border-left:3px solid var(--claret);padding:4px 12px;margin:12px 0}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.kpi+.kpi{border-left:0;padding-left:0}.hide-s,.stack td.hide-s{display:none}.kpis{grid-template-columns:1fr 1fr}.kpi{padding-left:0!important;padding-right:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <div class="small mute" id="dateline">Finance dashboard</div>
+  <h1 id="headline">Company finances</h1>
+  <p id="standfirst" class="mute"></p>
+  <div class="kpis" id="kpis"></div>
+</header>
+<nav><div class="in" role="tablist">
+  <button role="tab" data-t="expenses">Expenses</button>
+  <button role="tab" data-t="profit">Profit &amp; dividend</button>
+  <button role="tab" data-t="plan">Business plan</button>
+  <button role="tab" data-t="savings">Savings</button>
+</div></nav>
+
+<main>
+<section class="band" id="expenses">
+  <h2 id="exp-title">Where the money goes</h2>
+  <div class="ctl">
+    <label>Month <select id="month"></select></label>
+    <label><input type="checkbox" id="incpay"> Include director pay and social contributions</label>
+  </div>
+  <div class="legend"><span><i style="background:var(--teal);height:10px"></i>Spending that month (bank, incl. VAT)</span><span><i style="background:var(--claret);height:10px"></i>Selected month</span></div>
+  <div class="fig" id="f-exp" style="min-height:260px"></div>
+  <div class="scroll"><table class="stack" id="t-exp"></table></div>
+  <p class="small mute">Based on every booked bank transaction. Amounts include VAT, which the company recovers through its VAT return. VAT payments, capital movements and revenue are left out. Click a category to see its largest suppliers. Year-on-year needs a full year of history, which starts in December 2026.</p>
+  <div class="note small"><b>Insurance.</b> No separate insurance premiums show up on the bank account. Car insurance usually sits inside the car lease (booked as "Insurance" in the ledger below), and the social insurance fund is listed under social contributions. The plan budgeted <span id="ins-plan"></span> a year for insurance.</div>
+  <h2>Ledger view, excluding VAT</h2>
+  <p class="mute">The closed periods from the books, grouped the way the business plan groups its costs.</p>
+  <div class="scroll"><table id="t-ledger"></table></div>
+</section>
+
+<section class="band" id="profit" hidden>
+  <h2 id="pr-title">Profit</h2>
+  <div class="grid2" id="pl-cards"></div>
+  <h2>What you would take home from a dividend</h2>
+  <p>Pick the amount the company pays out. The table shows the withholding tax for each route and what lands in your personal account. Belgian withholding tax on dividends is final, so no extra personal income tax is due on top.</p>
+  <div class="ctl">
+    <label>Gross dividend <input type="number" id="div-amt" min="0" step="500" style="width:150px"></label>
+    <input type="range" id="div-rng" min="0" max="120000" step="500" aria-label="Gross dividend">
+    <span class="small mute" id="div-hint"></span>
+  </div>
+  <div class="scroll"><table class="stack" id="t-div"></table></div>
+  <h3 style="margin-top:22px">Which rate applies to which profit year</h3>
+  <div class="scroll"><table class="stack" id="t-vvpr"></table></div>
+  <details class="card" style="margin-top:18px"><summary><b>Assumptions and conditions</b></summary><div id="assume"></div></details>
+</section>
+
+<section class="band" id="plan" hidden>
+  <h2 id="plan-title">Against the business plan</h2>
+  <div class="legend"><span><i style="background:var(--teal)"></i>Actual revenue received (excl. VAT)</span><span><i style="background:var(--grey)"></i>Business plan</span><span><i style="background:var(--claret)"></i>Forecast if income stays steady</span></div>
+  <div class="fig" id="f-plan" style="min-height:340px"></div>
+  <p class="small mute">Cumulative since the company started. Actuals follow the bank, so each invoice counts in the month it was paid.</p>
+  <div class="scroll"><table id="t-plan"></table></div>
+  <h2>Cash</h2>
+  <div class="legend"><span><i style="background:var(--teal)"></i>Bank balance at month end</span><span><i style="background:var(--grey)"></i>Plan cash at year end</span><span><i style="background:var(--claret)"></i>Forecast</span></div>
+  <div class="fig" id="f-cash" style="min-height:260px"></div>
+  <p class="small mute" id="cash-note"></p>
+</section>
+
+<section class="band" id="savings" hidden>
+  <h2>Ways to keep more of it</h2>
+  <p class="mute">Ranked by the estimated effect, mostly per year. Estimates come from your own transactions and the rules on the profit tab; the tax ideas are worth a short talk with your accountant before acting.</p>
+  <div id="save-list"></div>
+</section>
+</main>
+<footer class="band small mute" id="foot"></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const D=/*__DATA__*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=(v,d=0)=>(v<0?'−':'')+'€'+Math.abs(v).toLocaleString('en-IE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(0)+'%';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mlabel=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const mshort=m=>MN[+m.slice(5)-1]+(m.slice(5)==='01'||m.slice(5)==='07'?' '+m.slice(2,4):'');
+const tip=$('#tip');
+const showTip=(e,html,host)=>{const r=host.getBoundingClientRect();tip.innerHTML=html;tip.style.left=(e.clientX)+'px';tip.style.top=(e.clientY+window.scrollY)+'px';tip.style.position='absolute';tip.style.opacity=1};
+const hideTip=()=>tip.style.opacity=0;
+const PAY=['Director pay','Social contributions'];
+const M=D.months, last=M.indexOf(D.meta.last_full);
+const plan=D.plan.years, P=D.periods, F=D.forecast, T=D.tax;
+const LM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const longD=d=>+d.slice(8,10)+' '+LM[+d.slice(5,7)-1]+' '+d.slice(0,4);
+const nextDay=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const LB=plan.map(p=>p.label), S20=plan[2].start, S18=nextDay(plan[2].end), FY4=(+S18.slice(0,4))+'-'+String(+S18.slice(0,4)+1).slice(2);
+
+/* ---------- headline & KPIs ---------- */
+const planMonthlyFY2=plan[1].revenue/12;
+const revLast=D.income[last];
+const fy2Net=F.FY2.net_profit, planNet=plan[1].net_profit;
+const opex=i=>sum(D.categories.filter(c=>!PAY.includes(c.name)).map(c=>c.monthly[i]));
+$('#dateline').textContent=D.meta.company+' · data to '+D.meta.today+' · '+D.meta.tx_count+' bank transactions';
+$('#headline').textContent=fy2Net>planNet
+  ?'Profit is on course to beat the plan by '+eur(fy2Net-planNet)+', even with revenue '+Math.abs(Math.round((F.FY2.revenue/plan[1].revenue-1)*100))+'% '+(F.FY2.revenue<plan[1].revenue?'under':'over')+' it'
+  :'Profit is heading '+eur(planNet-fy2Net)+' below the plan this year';
+$('#standfirst').textContent='If income stays at '+eur(F.steady_monthly_revenue)+' a month, this financial year (to '+longD(plan[1].end)+') closes with about '+eur(fy2Net)+' net profit, against '+eur(planNet)+' in the business plan. Costs, mainly director pay, are running below plan.';
+const k=[
+ ['Bank balance',eur(D.meta.bank_balance),'on '+D.meta.today+'; plan for '+longD(plan[1].end)+': '+eur(plan[1].cash_end)],
+ ['Revenue '+mlabel(M[last]),eur(revLast),'plan '+eur(planMonthlyFY2)+' a month ('+pct(revLast/planMonthlyFY2-1)+')'],
+ ['Spending '+mlabel(M[last]),eur(opex(last)),'excl. pay; '+pct(opex(last)/opex(last-1)-1)+' vs '+mlabel(M[last-1])],
+ ['Net profit forecast '+LB[1],eur(fy2Net),'plan '+eur(planNet)+' ('+pct(fy2Net/planNet-1)+')']];
+$('#kpis').innerHTML=k.map(x=>`<div class="kpi"><span>${esc(x[0])}</span><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('nav button')];
+const show=t=>{if(!tabs.some(b=>b.dataset.t===t))t='expenses';tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t);requestAnimationFrame(()=>window.dispatchEvent(new Event('redraw')))};
+tabs.forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.t}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* ---------- small chart helper ---------- */
+function chart(host,draw){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');host.appendChild(s);const go=()=>{if(host.offsetParent===null)return;const W=host.clientWidth,H=host.clientHeight;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=draw(W,H,s)};const ro=new ResizeObserver(go);ro.observe(host);window.addEventListener('redraw',go);return go}
+const nice=v=>{const p=10**Math.floor(Math.log10(v||1));return Math.ceil(v/p/ (v/p>5?2:1))*p*(v/p>5?2:1)};
+const yaxis=(W,H,pad,max,fmt,steps=4)=>{let g='';for(let i=0;i<=steps;i++){const v=max*i/steps,y=H-pad.b-(H-pad.t-pad.b)*i/steps;g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="var(--line)"/>`+(W>420||i%2===0?`<text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v)}</text>`:'')}return g};
+const kfmt=v=>v>=1000?'€'+(v/1000).toFixed(v>=10000?0:1)+'k':'€'+v.toFixed(0);
+
+/* ---------- EXPENSES ---------- */
+const sel=$('#month');
+sel.innerHTML=M.map((m,i)=>`<option value="${i}"${i===last?' selected':''}>${mlabel(m)}${i===M.length-1?' (so far)':''}</option>`).join('');
+const incpay=$('#incpay');
+const cats=()=>D.categories.filter(c=>incpay.checked||!PAY.includes(c.name));
+const spark=a=>{const mx=Math.max(...a,1);return `<svg class="spark" viewBox="0 0 110 26" aria-hidden="true">${a.map((v,i)=>`<rect x="${i*(110/a.length)+1}" y="${26-Math.max(1,v/mx*24)}" width="${110/a.length-2}" height="${Math.max(1,v/mx*24)}" rx="1" fill="${i==+sel.value?'var(--claret)':'var(--teal)'}"/>`).join('')}</svg>`};
+const delta=(a,b)=>{if(!b&&!a)return '<span class="mute">–</span>';if(!b)return '<span class="up">new</span>';const d=a-b;return `<span class="${d>0?'up':'down'}">${d>0?'+':'−'}${eur(Math.abs(d))} <span class="small">(${pct(d/b)})</span></span>`};
+const expGo=chart($('#f-exp'),(W,H)=>{const pad={l:52,r:8,t:16,b:26};const tot=M.map((_,i)=>sum(cats().map(c=>c.monthly[i])));const mx=nice(Math.max(...tot));const bw=(W-pad.l-pad.r)/M.length;const si=+sel.value;
+ return yaxis(W,H,pad,mx,kfmt)+tot.map((v,i)=>{const h=(H-pad.t-pad.b)*v/mx,x=pad.l+i*bw+bw*.18;return `<rect data-i="${i}" x="${x}" y="${H-pad.b-h}" width="${bw*.64}" height="${Math.max(h,1)}" rx="3" fill="${i===si?'var(--claret)':'var(--teal)'}"/><rect class="hit" data-i="${i}" x="${pad.l+i*bw}" y="${pad.t}" width="${bw}" height="${H-pad.t-pad.b}" fill="transparent"/>`+((W>520||i%2===0)?`<text x="${x+bw*.32}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${mshort(M[i])}</text>`:'')}).join('')});
+$('#f-exp').addEventListener('mousemove',e=>{const i=e.target.dataset?.i;if(i===undefined)return hideTip();const v=sum(cats().map(c=>c.monthly[i]));showTip(e,`${mlabel(M[i])}: <b>${eur(v)}</b>`,$('#f-exp'))});
+$('#f-exp').addEventListener('mouseleave',hideTip);
+$('#f-exp').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!==undefined){sel.value=i;renderExp()}});
+function renderExp(){const i=+sel.value;const cs=cats().slice().sort((a,b)=>b.monthly[i]-a.monthly[i]||b.total-a.total);const mx=Math.max(...cs.map(c=>c.monthly[i]),1);
+ const yi=i-12;const tot=sum(cs.map(c=>c.monthly[i])),totp=i>0?sum(cs.map(c=>c.monthly[i-1])):0,toty=yi>=0?sum(cs.map(c=>c.monthly[yi])):null;
+ $('#exp-title').textContent=`${eur(tot)} spent in ${mlabel(M[i])}`+(i>0?`, ${tot>totp?'up':'down'} ${eur(Math.abs(tot-totp))} on ${mlabel(M[i-1])}`:'');
+ const avg=c=>{const w=c.monthly.slice(Math.max(0,i-11),i+1);return sum(w)/w.length};
+ $('#t-exp').innerHTML=`<thead><tr><th>Category</th><th class="n">${mlabel(M[i])}</th><th class="hide-s" style="width:22%"></th><th class="n">vs previous month</th><th class="n">vs year before</th><th class="n">12-mo avg</th><th>Trend</th></tr></thead><tbody>`+
+ cs.map(c=>`<tr><td><details><summary>${esc(c.name)}</summary><div class="small mute">${c.top.map(t=>esc(t[0])+' '+eur(t[1])).join(' · ')}<br>Total since start ${eur(c.total)}</div></details></td><td class="n">${eur(c.monthly[i])}</td><td class="hide-s"><div class="bar" style="width:${c.monthly[i]/mx*100}%"></div></td><td class="n">${i>0?delta(c.monthly[i],c.monthly[i-1]):'–'}</td><td class="n">${yi>=0?delta(c.monthly[i],c.monthly[yi]):'<span class="mute small">no data yet</span>'}</td><td class="n">${eur(avg(c))}</td><td>${spark(c.monthly)}</td></tr>`).join('')+
+ `<tr class="tot"><td>Total</td><td class="n">${eur(tot)}</td><td class="hide-s"></td><td class="n">${i>0?delta(tot,totp):''}</td><td class="n">${toty!==null?delta(tot,toty):''}</td><td></td><td></td></tr></tbody>`;
+ expGo()}
+sel.addEventListener('change',renderExp);incpay.addEventListener('change',renderExp);
+try{incpay.checked=localStorage.getItem('oxi-incpay')==='1'}catch(e){}
+incpay.addEventListener('change',()=>{try{localStorage.setItem('oxi-incpay',incpay.checked?'1':'0')}catch(e){}});
+renderExp();
+/* ledger table */
+const lcats=Object.keys(plan[1].costs);
+const lrow=(name,f)=>`<tr><td>${esc(name)}</td>${[P.FY1,P.FY2Q1,F.FY2].map(p=>`<td class="n">${eur(f(p))}</td>`).join('')}<td class="n">${eur(f(plan[1]))}</td></tr>`;
+$('#t-ledger').innerHTML=`<thead><tr><th></th><th class="n">${LB[0]} actual</th><th class="n">Q1 ${LB[1]} actual</th><th class="n">${LB[1]} forecast</th><th class="n">${LB[1]} plan</th></tr></thead><tbody>`+
+ lrow('Revenue',p=>p.revenue)+lrow('Other operating income',p=>p.other_income)+lcats.map(c=>lrow(c,p=>-(p.costs[c]||0))).join('')+
+ `<tr class="tot"><td>Profit before tax</td>${[P.FY1,P.FY2Q1,F.FY2].map(p=>`<td class="n">${eur(p.profit_before_tax)}</td>`).join('')}<td class="n">${eur(plan[1].net_profit+plan[1].tax)}</td></tr></tbody>`;
+
+/* ---------- PROFIT ---------- */
+const card=(t,p,extra)=>`<div class="card"><h3>${esc(t)}</h3><div class="big">${eur(p.net_profit)}</div><div class="small mute">net profit after corporate tax</div><table style="margin-top:10px"><tbody>
+ <tr><td>Revenue</td><td class="n">${eur(p.revenue)}</td></tr><tr><td>Other income</td><td class="n">${eur(p.other_income)}</td></tr>
+ <tr><td>Costs</td><td class="n">${eur(-p.total_costs)}</td></tr><tr><td>Profit before tax</td><td class="n">${eur(p.profit_before_tax)}</td></tr>
+ <tr><td>Corporate tax</td><td class="n">${eur(-p.tax)}</td></tr></tbody></table><p class="small mute">${extra}</p></div>`;
+$('#pr-title').textContent=`${eur(P.FY1.net_profit)} kept in the company after the first year; about ${eur(F.FY2.net_profit)} more expected this year`;
+$('#pl-cards').innerHTML=card(`First year, ${LB[0]} (${plan[0].months} months)`,P.FY1,'Closed and filed. The full profit went to available reserves.')+
+ card('This year so far, Q1 '+LB[1],P.FY2Q1,'Corporate tax is not booked per quarter yet, so this is before tax.')+
+ card('This year, forecast '+LB[1],F.FY2,`Steady ${eur(F.steady_monthly_revenue)} a month revenue, Q1 cost run-rate ×4, tax at ${(F.eff_tax*100).toFixed(1)}% as in year one.`);
+const reserves=P.FY1.reserves_after, fyProfit=F.FY2.net_profit;
+const amt=$('#div-amt'),rng=$('#div-rng');
+const routes=G=>{const v=T.vvpr_bis, lr=T.liquidation_reserve;const lrNet=G/(1+lr.upfront_levy)*(1-lr.withholding_after_3y_new_reserves);
+ return [
+ ['Ordinary dividend, now',T.dividend_withholding_standard,G*(1-T.dividend_withholding_standard),`Any time after a board or general-meeting decision. Every payout before ${longD(S20)} is taxed at 30%.`],
+ ['VVPR-bis, interim dividend from '+longD(S20),v.year2_rate,G*(1-v.year2_rate),`Counts as profit distribution of ${LB[2]}, the second year after the contribution. Paid from reserves in the last approved accounts.`],
+ ['VVPR-bis, from '+longD(S18),v.year3plus_rate_from_2026_07_01,G*(1-v.year3plus_rate_from_2026_07_01),'Third year after the contribution and later: 18% (it was 15% for decisions before 1 July 2026).'],
+ ['Liquidation reserve on '+LB[1]+' profit',1-lrNet/G,lrNet,`10% levy when booked at the general meeting that approves the ${LB[1]} accounts, then 9.8% when paid out after 3 years. Only for new profit, not for the existing reserves.`]]};
+function renderDiv(){const G=Math.max(0,+amt.value||0);const r=routes(G);const best=Math.max(...r.map(x=>x[2]));
+ $('#t-div').innerHTML=`<thead><tr><th>Route</th><th class="n">Tax rate</th><th class="n">Tax</th><th class="n">You receive</th><th style="width:22%"></th><th>When and how</th></tr></thead><tbody>`+
+ r.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td class="n">${(x[1]*100).toFixed(1)}%</td><td class="n">${eur(G-x[2])}</td><td class="n"><b>${eur(x[2])}</b></td><td><div class="bar${x[2]===best?'':' plan'}" style="width:${best?x[2]/best*100:0}%"></div></td><td class="small">${esc(x[3])}</td></tr>`).join('')+'</tbody>';
+ $('#div-hint').textContent=`Available reserves today ${eur(reserves)}; with this year's forecast about ${eur(reserves+fyProfit)}.`}
+amt.value=rng.value=Math.round((reserves+fyProfit)/500)*500;
+amt.addEventListener('input',()=>{rng.value=amt.value;renderDiv()});rng.addEventListener('input',()=>{amt.value=rng.value;renderDiv()});
+renderDiv();
+$('#t-vvpr').innerHTML=`<thead><tr><th>Profit of financial year</th><th>Position vs contribution</th><th class="n">VVPR-bis rate</th><th>Earliest moment</th></tr></thead><tbody>
+<tr><td>${LB[0]} (ends ${longD(plan[0].end)})</td><td>Year of the contribution</td><td class="n">30%</td><td>Already allocated to reserves</td></tr>
+<tr><td>${LB[1]} (ends ${longD(plan[1].end)})</td><td>First year after</td><td class="n">30%</td><td>At the general meeting on these accounts, or book a liquidation reserve</td></tr>
+<tr><td>${LB[2]} (ends ${longD(plan[2].end)})</td><td>Second year after</td><td class="n">20%</td><td>Interim dividend from ${longD(S20)}</td></tr>
+<tr><td>${FY4} and later</td><td>Third year after and later</td><td class="n">18%</td><td>Interim dividend from ${longD(S18)}</td></tr></tbody>`;
+$('#assume').innerHTML=`<ul>
+<li>VVPR-bis conditions as they apply here: new shares issued for a cash contribution after 1 July 2013, a small company, and the contribution fully paid up (on ${esc(D.meta.capital_paid_up_on||'?')}). Shares must be registered and carry no preference on profit.</li>
+<li>Rates: ordinary dividend withholding 30%; VVPR-bis 20% for profit of the second year after the contribution and 18% from the third year (for decisions from 1 July 2026; 15% before). The rate follows the year whose profit distribution the dividend belongs to; an interim dividend belongs to the year in which it is decided.</li>
+<li>Liquidation reserve for years ending on or after 31 December 2025: 10% separate levy up front, 9.8% withholding when paid out after a 3-year wait (30% if paid out sooner). New anti-abuse rule from 1 July 2026: no liquidation relief if you become a director of a similar company within 3 years of the distribution.</li>
+<li>A BV may only pay out what passes the net-asset test and the liquidity test; the board signs off on both.</li>
+<li>Corporate tax: 20% on the first €100,000 of profit for small companies. From assessment year 2027 the reduced rate normally needs at least €50,000 director pay, but small companies are exempt in their first four financial years.</li>
+<li>Withholding tax on dividends is a final tax: it is not added to your personal income. Forecast profit uses the year-one effective tax rate of ${(F.eff_tax*100).toFixed(1)}%.</li>
+<li>This is an estimate, not tax advice. Sources (checked ${esc(D.meta.generated)}): ${T.sources.map(s=>`<a href="${esc(s[1])}">${esc(s[0])}</a>`).join(' · ')}.</li></ul>`;
+
+/* ---------- PLAN ---------- */
+const months2=[];{let y=+M[0].slice(0,4),m=+M[0].slice(5);const endYM=+plan[2].end.slice(0,4)*100+ +plan[2].end.slice(5,7);while(y*100+m<=endYM){months2.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){y++;m=1}}}
+const planMonth=mm=>{for(const p of plan){if(mm<=p.end.slice(0,7)){if(mm<p.start.slice(0,7))return 0;const frac=mm===p.start.slice(0,7)?(p.months%1||1):1;return p.revenue/p.months*frac}}return 0};
+let cp=0,ca=0;const cumP=months2.map(m=>cp+=planMonth(m));
+const cumA=M.slice(0,last+1).map((m,i)=>ca+=D.income[i]);
+let cf=ca;const cumF=months2.map((m,i)=>i<=last?null:(cf+=F.steady_monthly_revenue));cumF[last]=ca;
+const lineP=(arr,x,y)=>arr.map((v,i)=>v==null?null:`${x(i)},${y(v)}`).filter(Boolean).join(' ');
+const planGo=chart($('#f-plan'),(W,H)=>{const pad={l:56,r:W>520?120:12,t:14,b:26};const mx=nice(Math.max(cumP.at(-1),cumF.at(-1)));const x=i=>pad.l+(W-pad.l-pad.r)*i/(months2.length-1),y=v=>H-pad.b-(H-pad.t-pad.b)*v/mx;
+ let g=yaxis(W,H,pad,mx,kfmt);months2.forEach((m,i)=>{if(m.endsWith('-07')||i===0){g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${x(i)+4}" y="${H-8}" font-size="12" fill="var(--mute)">${i===0?mshort(m)+' '+m.slice(2,4):'FY '+m.slice(2,4)+'-'+(+m.slice(2,4)+1)}</text>`}});
+ g+=`<polyline points="${lineP(cumP,x,y)}" fill="none" stroke="var(--grey)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ g+=`<polyline points="${lineP(cumF,x,y)}" fill="none" stroke="var(--claret)" stroke-width="2" stroke-dasharray="3 3"/>`;
+ g+=`<polyline points="${lineP(cumA,x,y)}" fill="none" stroke="var(--teal)" stroke-width="2.5"/><circle cx="${x(last)}" cy="${y(ca)}" r="4.5" fill="var(--teal)" stroke="var(--bg)" stroke-width="2"/>`;
+ if(W>520){const e=months2.length-1;g+=`<text x="${x(e)+6}" y="${y(cumP[e])-4}" font-size="12" fill="var(--mute)">Plan ${kfmt(cumP[e])}</text><text x="${x(e)+6}" y="${y(cumF[e])+14}" font-size="12" fill="var(--claret)">Steady ${kfmt(cumF[e])}</text><text x="${x(last)+8}" y="${y(ca)+18}" font-size="12" fill="var(--teal)">Now ${kfmt(ca)}</text>`}
+ return g});
+const gap=cumF.at(-1)-cumP.at(-1);
+$('#plan-title').textContent=`At a steady ${eur(F.steady_monthly_revenue)} a month you land ${eur(Math.abs(gap))} ${gap<0?'short of':'above'} the plan's revenue by ${LM[+plan[2].end.slice(5,7)-1]} ${plan[2].end.slice(0,4)}, ${F.FY3.net_profit>=plan[2].net_profit?'but ahead':'and behind'} on profit`;
+const pr=(n,f,g,inv)=>{const a=f(plan[0]),b=g(P.FY1),c=f(plan[1]),d=g(F.FY2),e=f(plan[2]),h=g(F.FY3);const dd=(x,y)=>{const v=y-x;const good=inv?v<0:v>0;return `<span class="${good?'goodup':'baddown'} small">${v>=0?'+':'−'}${eur(Math.abs(v))}</span>`};
+ return `<tr><td>${esc(n)}</td><td class="n">${eur(a)}</td><td class="n">${eur(b)}<br>${dd(a,b)}</td><td class="n">${eur(c)}</td><td class="n">${eur(d)}<br>${dd(c,d)}</td><td class="n">${eur(e)}</td><td class="n">${eur(h)}<br>${dd(e,h)}</td></tr>`};
+const ct=p=>p.total_costs!==undefined?p.total_costs:sum(Object.values(p.costs));
+$('#t-plan').innerHTML=`<thead><tr><th></th><th class="n">${LB[0]} plan</th><th class="n">${LB[0]} actual</th><th class="n">${LB[1]} plan</th><th class="n">${LB[1]} forecast</th><th class="n">${LB[2]} plan</th><th class="n">${LB[2]} steady</th></tr></thead><tbody>`+
+ pr('Revenue',p=>p.revenue,p=>p.revenue)+pr('Other income',p=>p.other_income,p=>p.other_income)+
+ lcats.map(c=>pr(c,p=>p.costs[c]||0,p=>p.costs[c]||0,true)).join('')+
+ pr('Total costs',ct,ct,true)+pr('Corporate tax',p=>p.tax,p=>p.tax,true)+
+ `<tr class="tot"><td>Net profit</td>${[[plan[0].net_profit,P.FY1.net_profit],[plan[1].net_profit,F.FY2.net_profit],[plan[2].net_profit,F.FY3.net_profit]].map(([a,b])=>`<td class="n">${eur(a)}</td><td class="n">${eur(b)}<br><span class="${b>=a?'goodup':'baddown'} small">${b>=a?'+':'−'}${eur(Math.abs(b-a))}</span></td>`).join('')}</tr></tbody>`;
+/* cash */
+const remain=Math.max(0,(+plan[1].end.slice(0,4)-+D.meta.today.slice(0,4))*12+(+plan[1].end.slice(5,7)-+D.meta.today.slice(5,7))+(1-+D.meta.today.slice(8,10)/31)), cit=P.FY1.cit_liability||0;
+const cashJun27=D.meta.bank_balance+F.avg_monthly_operating_cash*remain-2*F.vat_quarter_estimate-cit;
+$('#cash-note').textContent=`Forecast for ${longD(plan[1].end)}: about ${eur(cashJun27)} (plan ${eur(plan[1].cash_end)}). It adds the average monthly cash flow of the last six months (${eur(F.avg_monthly_operating_cash)}, before VAT) for the rest of the year, then subtracts two VAT quarters of about ${eur(F.vat_quarter_estimate)} and the ${eur(cit)} corporate tax for ${LB[0]} that is still open in the books. Corporate tax on ${LB[1]} is paid later.`;
+const cashGo=chart($('#f-cash'),(W,H)=>{const pad={l:56,r:W>520?120:12,t:14,b:26};const xs=[...M];while(xs.at(-1)<plan[1].end.slice(0,7)){const [yy,mm]=xs.at(-1).split('-').map(Number);xs.push(mm===12?`${yy+1}-01`:`${yy}-${String(mm+1).padStart(2,'0')}`)}const mx=nice(Math.max(cashJun27,...D.balance,plan[1].cash_end));const x=i=>pad.l+(W-pad.l-pad.r)*i/(xs.length-1),y=v=>H-pad.b-(H-pad.t-pad.b)*v/mx;
+ let g=yaxis(W,H,pad,mx,kfmt,3);xs.forEach((m,i)=>{if(W>520||i%3===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${mshort(m)}</text>`});
+ g+=`<polyline points="${D.balance.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="var(--teal)" stroke-width="2.5"/>`;
+ g+=`<line x1="${x(M.length-1)}" y1="${y(D.balance.at(-1))}" x2="${x(xs.length-1)}" y2="${y(cashJun27)}" stroke="var(--claret)" stroke-width="2" stroke-dasharray="3 3"/>`;
+ [[M.indexOf(plan[0].end.slice(0,7)),plan[0].cash_end],[xs.length-1,plan[1].cash_end]].forEach(([i,v])=>{if(i>=0)g+=`<rect x="${x(i)-5}" y="${y(v)-5}" width="10" height="10" fill="var(--grey)" transform="rotate(45 ${x(i)} ${y(v)})"/>`});
+ if(W>520)g+=`<text x="${x(xs.length-1)+8}" y="${y(cashJun27)+4}" font-size="12" fill="var(--claret)">${kfmt(cashJun27)}</text><text x="${x(xs.length-1)+8}" y="${y(plan[1].cash_end)+4}" font-size="12" fill="var(--mute)">Plan ${kfmt(plan[1].cash_end)}</text>`;
+ return g});
+
+/* ---------- SAVINGS ---------- */
+const C=n=>D.categories.find(c=>c.name===n)||{monthly:M.map(()=>0),top:[],total:0};
+const ann=(n,k=6)=>{const a=C(n).monthly.slice(Math.max(0,last-k+1),last+1);return sum(a)/a.length*12};
+const vend=(n)=>C(n).top.map(t=>t[0]).join(', ');
+const unm=D.unmatched.filter(u=>u.amount<0), unmT=-sum(unm.map(u=>u.amount));
+const tel=C('Telecom & internet').monthly, telA=sum(tel.slice(2,5))/3, telB=sum(tel.slice(last-2,last+1))/3;
+const ideas=[
+ {t:'Book next year\'s profit as a liquidation reserve instead of paying it out at 30%',v:fyProfit*(0.30-0.18),tags:['Tax','Accountant'],d:`On the forecast ${eur(fyProfit)} profit for ${LB[1]} you would keep about 82% instead of 70%. The catch is a 3-year wait before payout, and it has to be decided at the general meeting that approves those accounts.`},
+ {t:'Wait for VVPR-bis before paying out the existing reserves',v:reserves*(0.30-0.18),once:true,tags:['Tax','Timing'],d:`The ${eur(reserves)} already in reserves costs 30% if paid out now, 20% as an interim dividend from ${longD(S20)} and 18% from ${longD(S18)}.`},
+ {t:'Cut the AI tool stack to one or two subscriptions',v:ann('AI tools')*0.35,tags:['Quick win'],d:`AI tools cost about ${eur(ann('AI tools'))} a year across ${C('AI tools').top.length} suppliers (${esc(vend('AI tools'))}). Overlapping chat assistants are the usual waste; the estimate assumes a third can go.`},
+ {t:'Move the gym membership out of the company, or book it as a benefit',v:ann('Gym & wellbeing',6)*0.2,tags:['Compliance'],d:`${esc(vend('Gym & wellbeing'))} costs ${eur(ann('Gym & wellbeing',6))} a year and payments without an invoice are listed under missing receipts. A gym is normally a private cost, so it is likely to be rejected as a business expense. The figure is the corporate tax at stake.`},
+ {t:'Upload the missing receipts',v:unmT*0.41,tags:['Quick win','Compliance'],d:`${unm.length} payments worth ${eur(unmT)} still have no document (${esc([...new Set(unm.map(u=>u.counterparty))].join(', '))}). Without one, neither the cost (20% corporate tax) nor the VAT (21%) can be recovered.`},
+ {t:'Renegotiate or switch the telecom plan',v:Math.max(0,telB*12*0.25),tags:['Quick win'],d:`Telecom rose from about ${eur(telA)} to ${eur(telB)} a month (${pct(telB/telA-1)}). Comparing bundles or asking for a loyalty discount usually saves a quarter.`},
+ {t:'Charge at home rather than on public chargers',v:(()=>{const c=C('Car & mobility');return sum(c.top.filter(t=>/road b\.v|e-flux|electra|charging|ionity|allego|fastned/i.test(t[0])).map(t=>t[1]))/ (last+1)*12*0.4})(),tags:['Car'],d:`Public fast and destination charging is roughly twice the cost of a home charger reimbursed at the official kWh rate. Before you renew the car lease, check deductibility rules for the order date before you renew.`},
+ {t:'Bring hosting and domains to one provider',v:ann('Software & hosting',12)*0.25,tags:['Quick win'],d:`Hosting and domains sit with ${esc(C('Software & hosting').top.map(t=>t[0]).filter(n=>/vimexx|transip|host|porkbun/i.test(n)).join(', '))}. One provider is cheaper and easier to keep track of.`},
+ {t:'Keep restaurant costs for real business meals',v:ann('Restaurants',12)*0.31*0.2+ann('Restaurants',12)*0.1,tags:['Tax'],d:`About ${eur(ann('Restaurants',12))} a year. Only 69% is deductible and the VAT is not recoverable, so each €100 private meal booked through the company costs more than paying it yourself.`},
+ {t:'Pay streaming and storage subscriptions privately',v:ann('Personal-type subscriptions',3)*0.2,tags:['Compliance'],d:`${esc(vend('Personal-type subscriptions'))||'Streaming and storage subscriptions'} are hard to defend as business costs.`},
+ {t:'Set up a pension through the company (VAPZ or IPT)',v:null,tags:['Tax','Accountant'],d:`Premiums are deductible for the company and taxed at a low rate when you retire, which usually beats both salary and dividends for money you will not need before then. Ask your accountant how much room you have.`},
+ {t:'Review the salary and dividend mix',v:null,tags:['Tax','Accountant'],d:`You draw about ${eur(P.FY2Q1.costs['Director pay']/3*12)} a year in pay and social charges, well below the plan's ${eur(plan[1].costs['Director pay'])}. Small companies are exempt from the €50,000 minimum-pay rule for the reduced corporate tax rate in their first four years, so the mix is yours to optimise.`},
+ {t:'Consider hospitalisation insurance through the company',v:null,tags:['Consider'],d:`The plan included it and none is visible in the bank data. Paid by the company it is a deductible cost; it adds spending rather than saving it.`},
+ {t:'Card fees on foreign currency',v:C('Bank & FX fees').total/(last+1)*12,tags:['Small'],d:`Foreign-currency card fees are about ${eur(C('Bank & FX fees').total/(last+1)*12)} a year: not worth acting on.`}];
+ideas.sort((a,b)=>(b.v??-1)-(a.v??-1));
+$('#save-list').innerHTML=ideas.map(x=>`<div class="save"><div><h3>${esc(x.t)}</h3><div>${x.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><p class="small" style="margin:.4em 0 0">${x.d}</p></div><div class="amt">${x.v==null?'<span class="small mute">depends</span>':'≈ '+eur(x.v)+'<div class="small mute" style="font-weight:400">'+(x.once?'one-off':'a year')+'</div>'}</div></div>`).join('');
+$('#ins-plan').textContent=eur(plan[1].costs['Insurance']||0);
+$('#foot').innerHTML=`Built ${esc(D.meta.generated)} from the accounting data and the business plan (${esc(D.plan.source)}). Bank figures include VAT; ledger and plan figures exclude it. Forecasts assume revenue stays at ${eur(F.steady_monthly_revenue)} a month and costs keep their Q1 2026-27 pace.`;
+window.dispatchEvent(new Event('redraw'));
+}
+</script>
+</body>
+</html>

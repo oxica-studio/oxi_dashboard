@@ -1,0 +1,256 @@
+{
+ "_doc": "Regex rules (case-insensitive) matched in order against 'counterparty | description | document titles'. First match wins. Personal rules (names, family transfers) belong in data/private/categories.local.json, which is checked first and never committed. Client names for the 'Revenue' category also go in the local file.",
+ "excluded": [
+  "VAT (pass-through)",
+  "Capital & internal",
+  "Revenue",
+  "Other income",
+  "Refunds"
+ ],
+ "rules": [
+  {
+   "category": "Refunds",
+   "match": [
+    "reimbursement",
+    "SERVICE PUBLIC FEDERAL FINANCES"
+   ]
+  },
+  {
+   "category": "VAT (pass-through)",
+   "match": [
+    "BTW Ontvangsten"
+   ]
+  },
+  {
+   "category": "Director pay",
+   "match": [
+    "Team Bedrijfsvoorheffing"
+   ]
+  },
+  {
+   "category": "Social contributions",
+   "match": [
+    "Xerius"
+   ]
+  },
+  {
+   "category": "AI tools",
+   "match": [
+    "ANTHROPIC",
+    "CLAUDE\\.AI",
+    "OPENAI",
+    "CHATGPT",
+    "GROK",
+    "XAI",
+    "HUGGINGFACE",
+    "PLAUD",
+    "MISTRAL",
+    "PERPLEXITY",
+    "CURSOR",
+    "MIDJOURNEY"
+   ]
+  },
+  {
+   "category": "Software & hosting",
+   "match": [
+    "GOOGLE\\*?\\s?WORKSPACE",
+    "Google Workspace",
+    "EXCALIDRAW",
+    "TRANSIP",
+    "Vimexx",
+    "mijn host",
+    "PROTON",
+    "PORKBUN",
+    "GOOGLE \\*CLOUD",
+    "SKIKK"
+   ]
+  },
+  {
+   "category": "Personal-type subscriptions",
+   "match": [
+    "YouTube",
+    "Disney",
+    "GOOGLE ONE",
+    "NETFLIX",
+    "SPOTIFY"
+   ]
+  },
+  {
+   "category": "Gym & wellbeing",
+   "match": [
+    "DAVID LLOYD",
+    "BASIC.?FIT"
+   ]
+  },
+  {
+   "category": "Telecom & internet",
+   "match": [
+    "Telenet",
+    "Proximus",
+    "Orange"
+   ]
+  },
+  {
+   "category": "Car & mobility",
+   "match": [
+    "BMW FINANCIAL",
+    "Road B\\.V",
+    "E-Flux",
+    "Electra",
+    "Digital Charging",
+    "TOTAL ",
+    "SHELL",
+    "ESSO",
+    "DATS 24",
+    "CAMPSA",
+    "CRED GAVA",
+    "BipAndGo",
+    "SANEF",
+    "PARKING",
+    "Parkeergarage",
+    "Interparking",
+    "PAYBYPHONE",
+    "Carwash",
+    "Multipark",
+    "CITY OF MIAMI BEACH",
+    "Aparcamiento",
+    "VLAAMSE BELASTINGDIENST",
+    "4411"
+   ]
+  },
+  {
+   "category": "Travel & stay",
+   "match": [
+    "HOTEL",
+    "BOOKING",
+    "EUROSTAR",
+    "SNBRU",
+    "Brussels Airlines",
+    "Sunny Cars",
+    "Europcar",
+    "HOLAFLY",
+    "ESTA",
+    "UBER",
+    "PIDLitacka",
+    "RATP",
+    "SNCF",
+    "NOVOTEL",
+    "AEROP",
+    "AELIA",
+    "TA Walkthrough",
+    "Omni Fort",
+    "WALGREENS",
+    "PUBLIX",
+    "QUEENS MKT",
+    "Lagardere",
+    "BSCA"
+   ]
+  },
+  {
+   "category": "Restaurants",
+   "match": [
+    "McDonald",
+    "MCDONALD",
+    "Burger King",
+    "Pizza",
+    "bistro",
+    "Bistrot",
+    "RESTO",
+    "RESTAURANT",
+    "Cafe",
+    "SHAKE SHACK",
+    "DINER",
+    "BRASSERIE",
+    "Belchicken",
+    "Pita",
+    "friture",
+    "Deli",
+    "MEZZO",
+    "BOENA",
+    "Amanha",
+    "Cole",
+    "LEMANO",
+    "Mia Crema",
+    "Bageterie",
+    "RAILREST",
+    "BAR ",
+    "Peter Pan",
+    "SERAFINA",
+    "CASA LARINA",
+    "Nando",
+    "Cosmo",
+    "Koko",
+    "Vijfhoe",
+    "BECS",
+    "PAW REST",
+    "Aan het strand",
+    "Caresquick",
+    "GERLU",
+    "Traiteur"
+   ]
+  },
+  {
+   "category": "Events & gifts",
+   "match": [
+    "Neuhaus",
+    "CHOCOLAT",
+    "Arena",
+    "Lab9",
+    "WEEZEVENT",
+    "Easyfairs",
+    "BRUSSELS EXPO",
+    "PUY DU FOU",
+    "THE OVAL",
+    "KASEYA",
+    "Bloemenkwekerij"
+   ]
+  },
+  {
+   "category": "Hardware & office supplies",
+   "match": [
+    "APPLE",
+    "Coolblue",
+    "IKEA",
+    "AMAZON",
+    "AMZN",
+    "FITCAMX"
+   ]
+  },
+  {
+   "category": "Maker materials (3D, laser, textile)",
+   "match": [
+    "BAMBULAB",
+    "XTOOL",
+    "botland",
+    "WORDANS",
+    "Lavaprint",
+    "Studentendrukwerk"
+   ]
+  },
+  {
+   "category": "Accounting & admin",
+   "match": [
+    "accounting folks",
+    "Collective Consulting",
+    "STICHTING BEHEER DERDENGELDEN",
+    "CENTRALE INSCHRIJVING",
+    "Xerius Ondernemingsloket",
+    "FiverrEU"
+   ]
+  },
+  {
+   "category": "Local taxes",
+   "match": [
+    "Provincie",
+    "GEMEENTEBESTUUR"
+   ]
+  },
+  {
+   "category": "Bank & FX fees",
+   "match": [
+    "^SWAN",
+    "PP\\*EP PAYMENT"
+   ]
+  }
+ ]
+}

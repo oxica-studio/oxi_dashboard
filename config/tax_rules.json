@@ -1,0 +1,16 @@
+{
+ "_doc": "Belgian rules used by the profit/dividend tab. Verified by web search on 2026-12-10; confirm with your accountant before acting.",
+ "cit_reduced_rate": 0.20, "cit_reduced_band": 100000, "cit_standard_rate": 0.25,
+ "min_director_pay": 50000, "min_director_pay_note": "Vanaf aanslagjaar 2027 (Arizona). Kleine vennootschappen zijn de eerste 4 boekjaren vrijgesteld van deze voorwaarde.",
+ "dividend_withholding_standard": 0.30,
+ "vvpr_bis": {"year2_rate": 0.20, "year3plus_rate_until_2026_06_30": 0.15, "year3plus_rate_from_2026_07_01": 0.18},
+ "liquidation_reserve": {"upfront_levy": 0.10, "withholding_after_3y_new_reserves": 0.098, "withholding_within_3y": 0.30},
+ "restaurant_deductible": 0.69, "reception_deductible": 0.50,
+ "sources": [
+  ["Carbofisc — Belasting op dividenden 2026", "https://www.carbofisc.be/blog/belasting-dividenden-2026-vvprbis-liquidatiereserve/"],
+  ["Foederer — Hogere belasting op VVPRbis-dividenden vanaf 1 juli 2026", "https://foederer.be/hogere-belasting-op-vvprbis-dividenden-en-liquidatiereserves-wat-verandert-er-vanaf-1-juli-2026/"],
+  ["Practicali — VVPR-bis: wanneer uitkeren", "https://www.practicali.be/blog/vvpr-bis-dividenden-wanneer-uitkeren-15-RV"],
+  ["Jubel — VVPRbis volstortingsplicht", "https://www.jubel.be/vvprbis-regime-volstortingsplicht-en-verbod-op-voorkeursbehandeling-in-de-praktijk/"],
+  ["BNP Paribas Fortis — Bezoldiging bedrijfsleider 2026", "https://www.bnpparibasfortis.be/nl/public/article/bezoldiging-bedrijfsleider-arizona"]
+ ]
+}

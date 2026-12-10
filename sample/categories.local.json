@@ -1,0 +1,10 @@
+{
+ "rules": [
+  {
+   "category": "Revenue",
+   "match": [
+    "ACME CONSULTING CLIENT"
+   ]
+  }
+ ]
+}

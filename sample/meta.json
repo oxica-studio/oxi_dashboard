@@ -1,0 +1,13 @@
+{
+ "company": "Sample BV",
+ "bank_balance": 48000,
+ "capital_paid_up_on": "2025-07-01",
+ "founded": "2025-07-01",
+ "unmatched": [
+  {
+   "date": "2026-11-02",
+   "counterparty": "Coolblue",
+   "amount": -180
+  }
+ ]
+}

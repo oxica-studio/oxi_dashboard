@@ -1,0 +1,77 @@
+{
+ "source": "Synthetic sample plan",
+ "years": [
+  {
+   "key": "FY1",
+   "label": "2025-26",
+   "start": "2025-07-01",
+   "end": "2026-06-30",
+   "months": 12,
+   "revenue": 118000,
+   "other_income": 3000,
+   "costs": {
+    "Housing & office rent": 2000,
+    "Car": 10000,
+    "Office & IT": 3000,
+    "Fees & memberships": 2500,
+    "Insurance": 3000,
+    "Restaurants, travel & misc": 3000,
+    "Director pay": 60000,
+    "Depreciation": 1000,
+    "Other operating costs": 500,
+    "Financial costs": 200
+   },
+   "tax": 7000,
+   "net_profit": 28000,
+   "cash_end": 40000
+  },
+  {
+   "key": "FY2",
+   "label": "2026-27",
+   "start": "2026-07-01",
+   "end": "2027-06-30",
+   "months": 12,
+   "revenue": 125000,
+   "other_income": 3150.0,
+   "costs": {
+    "Housing & office rent": 2100.0,
+    "Car": 10500.0,
+    "Office & IT": 3150.0,
+    "Fees & memberships": 2625.0,
+    "Insurance": 3150.0,
+    "Restaurants, travel & misc": 3150.0,
+    "Director pay": 63000.0,
+    "Depreciation": 1050.0,
+    "Other operating costs": 525.0,
+    "Financial costs": 210.0
+   },
+   "tax": 7350.0,
+   "net_profit": 29400.0,
+   "cash_end": 42000.0
+  },
+  {
+   "key": "FY3",
+   "label": "2027-28",
+   "start": "2027-07-01",
+   "end": "2028-06-30",
+   "months": 12,
+   "revenue": 130000,
+   "other_income": 3300.0000000000005,
+   "costs": {
+    "Housing & office rent": 2200.0,
+    "Car": 11000.0,
+    "Office & IT": 3300.0000000000005,
+    "Fees & memberships": 2750.0,
+    "Insurance": 3300.0000000000005,
+    "Restaurants, travel & misc": 3300.0000000000005,
+    "Director pay": 66000.0,
+    "Depreciation": 1100.0,
+    "Other operating costs": 550.0,
+    "Financial costs": 220.00000000000003
+   },
+   "tax": 7700.000000000001,
+   "net_profit": 30800.000000000004,
+   "cash_end": 44000.0
+  }
+ ]
+}

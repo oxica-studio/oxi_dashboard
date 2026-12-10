@@ -1,0 +1,28 @@
+{
+ "_doc": "Belgian chart of accounts (MAR/PCMN) prefixes -> business-plan cost categories. Longest prefix wins. Income accounts (7xx) map to revenue/other_income.",
+ "map": {
+  "700": "revenue",
+  "74": "other_income",
+  "75": "other_income",
+  "6101": "Housing & office rent",
+  "612910.office": "Housing & office rent",
+  "611": "Car",
+  "650011": "Car",
+  "640020": "Car",
+  "618510": "Car",
+  "611130": "Insurance",
+  "6121": "Office & IT",
+  "6126": "Office & IT",
+  "613": "Office & IT",
+  "6129": "Office & IT",
+  "6124": "Fees & memberships",
+  "6127": "Fees & memberships",
+  "614": "Restaurants, travel & misc",
+  "604": "Restaurants, travel & misc",
+  "618": "Director pay",
+  "63": "Depreciation",
+  "640": "Other operating costs",
+  "65": "Financial costs",
+  "670": "tax"
+ }
+}
